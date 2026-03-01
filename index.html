@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Special Invitation for You</title>
+  <style>
+    /* ---------- Reset ---------- */
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Comic Sans MS', cursive, sans-serif; }
+    body, html { height:100%; overflow:hidden; }
+
+    body {
+      display:flex; justify-content:center; align-items:center;
+      background: linear-gradient(45deg,#ffe4e1,#f0e6ff);
+      transition: background 1s ease;
+    }
+
+    .container {
+      position: relative; z-index:1;
+      background: rgba(255,255,255,0.9);
+      padding:30px; border-radius:20px;
+      max-width:400px; width:100%;
+      text-align:center;
+      box-shadow:0 10px 30px rgba(0,0,0,0.2);
+      opacity:1; transition: opacity 0.6s ease;
+    }
+
+    h1 { font-size:1.8em; margin-bottom:20px; color:#FF69B4; }
+
+    .question { font-size:1.3em; margin-bottom:30px; }
+
+    .btn {
+      padding:15px 25px; margin:10px;
+      font-size:1.1em; border:none; border-radius:15px; cursor:pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .btn-yes { background:#ffb6c1; color:white; }
+    .btn-no { background:#9370db; color:white; }
+
+    .btn:hover { transform: scale(1.1); }
+
+    /* Popup */
+    .popup {
+      position: fixed; top:50%; left:50%;
+      transform: translate(-50%, -50%);
+      background: #fff0f5; padding:25px;
+      border-radius:20px; box-shadow:0 5px 20px rgba(0,0,0,0.3);
+      display:none; z-index:1000; font-size:1.2em;
+      animation: bounce 0.5s;
+    }
+
+    @keyframes bounce {
+      0% { transform: translate(-50%, -50%) scale(0.5); }
+      60% { transform: translate(-50%, -50%) scale(1.2); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    .shake { animation: shake 0.5s; }
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      50% { transform: translateX(10px); }
+      75% { transform: translateX(-10px); }
+      100% { transform: translateX(0); }
+    }
+
+    /* Background emoji */
+    #bgEmoji {
+      position: fixed; top:50%; left:50%;
+      transform: translate(-50%, -50%);
+      font-size: 10em; opacity:0.15;
+      pointer-events: none; z-index:0;
+      transition: opacity 0.6s ease;
+    }
+
+    /* Final screen */
+    .final {
+      font-size:1.8em; color:#ff69b4;
+      animation: floatHearts 3s infinite;
+    }
+    @keyframes floatHearts {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+      100% { transform: translateY(0px); }
+    }
+
+    /* Fade effect */
+    .fade-out { opacity:0; }
+    .fade-in { opacity:1; }
+
+    /* Mobile */
+    @media(max-width:450px){
+      .container { padding:20px; }
+      .question { font-size:1.1em; }
+      .btn { padding:12px 20px; font-size:1em; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container fade-in">
+  <h1>A Special Invitation for You</h1>
+  <div class="question" id="question">Loading...</div>
+  <button class="btn btn-yes" id="yesBtn">YES</button>
+  <button class="btn btn-no" id="noBtn">NO</button>
+</div>
+
+<div class="popup" id="popup"></div>
+<div id="bgEmoji"></div>
+
+<script>
+  const questions = [
+    "Shall we go house hunting for our dream home together?",
+    "Want to go shopping for our little adventures?",
+    "Shall we explore a cute café together?",
+    "Do you want to spend a night talking under the stars?",
+    "Are you ready for our special 2-day date together?"
+  ];
+
+  const backgrounds = ["🦚","💐","🍩","🥗","🤍💜"];
+
+  const yesMessages = [
+    "Yay! House hunting with you will be fun 💖!",
+    "Yay! Shopping adventures are the best with you 💖!",
+    "Yay! Café dates make me happy 💖!",
+    "Yay! Night talks under stars 💖!",
+    "Yay! Our 2-day date is going to be amazing 💖!"
+  ];
+
+  const noMessages = [
+    "Oh! Don't be shy, we need our dream home 😘",
+    "Hey! Shopping is more fun together 😘",
+    "Oh! Café is calling us 😘",
+    "Nooo! Night talks are the best 😘",
+    "Aww! Come on, our special date awaits 😘"
+  ];
+
+  let current = 0;
+  const questionEl = document.getElementById('question');
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  const popup = document.getElementById('popup');
+  const bgEmoji = document.getElementById('bgEmoji');
+  const container = document.querySelector('.container');
+
+  function showQuestion(index){
+    if(index >= questions.length){ showFinal(); return; }
+
+    // Fade out container
+    container.classList.remove('fade-in'); container.classList.add('fade-out');
+    setTimeout(()=>{
+      questionEl.innerText = questions[index];
+      bgEmoji.innerText = backgrounds[index];
+      // Fade in
+      container.classList.remove('fade-out'); container.classList.add('fade-in');
+    }, 500);
+  }
+
+  function showPopup(message, isNo=false){
+    popup.innerText = message;
+    popup.style.display='block';
+    if(isNo){ popup.classList.add('shake'); setTimeout(()=> popup.classList.remove('shake'),500); }
+    setTimeout(()=>{ popup.style.display='none'; }, 1200);
+  }
+
+  yesBtn.addEventListener('click', ()=>{
+    showPopup(yesMessages[current]);
+    current++;
+    setTimeout(()=> showQuestion(current), 800);
+  });
+
+  noBtn.addEventListener('click', ()=>{
+    showPopup(noMessages[current], true);
+  });
+
+  function showFinal(){
+    container.innerHTML = `<div class="final">Vairav Chose Varsha ❤️💜💖</div>`;
+    bgEmoji.innerText = "💖💜❤️";
+    document.body.style.background="linear-gradient(45deg,#ffb6c1,#9370db)";
+  }
+
+  showQuestion(current);
+</script>
+
+</body>
+</html>
